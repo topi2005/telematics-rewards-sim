@@ -14,7 +14,7 @@ A simulation of how an insurer could score driving behaviour from telematics dat
 | 3 | Validation against claims | Done |
 | 4 | Rewards simulation | Done |
 | 5 | SQL aggregations | Done |
-| 6 | Power BI dashboard | To do |
+| 6 | Power BI dashboard | Done |
 | 7 | One-page summary | To do |
 
 
