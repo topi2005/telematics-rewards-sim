@@ -14,9 +14,10 @@ A simulation of how an insurer could score driving behaviour from telematics dat
 | 3 | Validation against claims | Done |
 | 4 | Rewards simulation | Done |
 | 5 | SQL aggregations | Done |
-| 6 | Power BI dashboard | Done |
-| 7 | One-page summary | To do |
+| 6 | Power BI dashboard | Build guide written; dashboard to be built in Power BI Desktop |
+| 7 | One-page summary | Done (`report/summary.pdf`) |
 
+Sections marked **[fill in]** are completed after the relevant step, using your real results. Delete this table and the markers when the project is finished.
 
 ## Purpose
 
@@ -30,11 +31,12 @@ Because the data is synthetic, the project demonstrates method and reasoning. It
 
 ## Key findings
 
-**[fill in after step 6]** 3 to 4 bullets with real numbers, for example:
+One-page summary: [`report/summary.pdf`](report/summary.pdf).
 
-- Claim frequency in the lowest score decile was X times that of the highest. (Step 3 gives the first numbers: the lowest quintile has 3.6 times the highest quintile's frequency.)
-- Reward design B (streaks) achieved the highest engagement but cost Y% more than design A. (Step 4 gives the first numbers: B's weekly effort rate is 0.40 against 0.33 for A, at about 60% higher cost.)
-- The ranking of designs changed when driver responsiveness was reduced, so the conclusion depends on that assumption. (Step 4 finds the ranking is stable, but whether any design pays for itself is not.)
+- **The score is a useful risk signal.** Claim frequency falls from 0.42 in the lowest-score decile to 0.08 in the highest. The Gini is 0.25 (95% interval 0.20 to 0.30) against 0.30 for a benchmark that sees the hidden risk, and each +10 score points cuts the claim rate by about 20%, also after controlling for age band and region.
+- **Claims savings alone did not pay for the rewards.** Per driver over 26 weeks, reward cost was R83 / R133 / R200 against estimated savings of R38 / R45 / R60 for flat cashback, streaks and tiers. Flat cashback was the most efficient and turned positive in 2 of 9 sensitivity scenarios; the others in none.
+- **Rewards were poorly targeted.** The lowest score third was net positive under every design, while the highest third lost R179 to R383 per driver, because most money went to drivers who were already safe. This suggests rewarding improvement rather than level.
+- All behaviour parameters are assumptions on synthetic data, so these results show how conclusions depend on assumptions, not how a real programme performs.
 
 ## Repository structure
 
@@ -49,11 +51,15 @@ telematics-rewards-sim/
 │   ├── score.py           # step 2
 │   ├── evaluate.py        # step 3
 │   ├── simulate_rewards.py  # step 4
-│   └── run_sql.py         # step 5: build SQLite db, run queries, export CSVs
+│   ├── run_sql.py         # step 5: build SQLite db, run queries, export CSVs
+│   └── build_summary.py   # step 7: build report/summary.pdf from the result files
 ├── tests/                 # SQL results reconciled against the Python results
 ├── notebooks/
 ├── dashboard/
-│   └── data/              # CSV exports from the SQL queries, imported by Power BI
+│   ├── POWER_BI_BUILD_GUIDE.md  # step-by-step build instructions and DAX measures
+│   ├── measures.dax       # all DAX measures, for pasting into Power BI's DAX query view
+│   ├── data/              # CSV exports from the SQL queries, imported by Power BI
+│   └── screenshots/       # dashboard page images used in this README
 └── report/summary.pdf     # one-page findings
 ```
 
@@ -79,6 +85,9 @@ python src/run_sql.py --data data --sql sql --out dashboard/data
 
 # Check the SQL results against the Python results (works with or without pytest)
 python tests/test_sql_reconciliation.py
+
+# Step 7: build the one-page summary (add --dashboard-built once the dashboard exists)
+python src/build_summary.py
 ```
 
 The same seed reproduces identical data.
@@ -209,6 +218,8 @@ The simulation uses identical random draws across designs, so differences betwee
 | Saving per R1 of reward | 0.46 | 0.34 | 0.30 |
 | Uplift needed to break even (points) | 1.7 | 3.0 | 4.0 |
 | Uplift, lowest third of baseline scores | 0.5 | 0.5 | 1.1 |
+
+Dashboard: build it with `dashboard/POWER_BI_BUILD_GUIDE.md`, then add the three page screenshots here (**[fill in after step 6]**).
 
 Charts: `report/reward_designs.png`. Full tables: `report/reward_design_summary.csv` and `report/reward_sensitivity.csv`.
 
